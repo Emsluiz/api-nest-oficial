@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel da API - Unipar</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 20px; background: #f4f6f9; }
+        .card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        h2 { color: #333; margin-top: 0; }
+        input { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+        button { background: #10b981; color: white; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; width: 100%; font-weight: bold; }
+        button:hover { background: #059669; }
+        ul { list-style: none; padding: 0; }
+        li { background: #f9fafb; padding: 10px; border: 1px solid #e5e7eb; border-radius: 4px; margin-bottom: 8px; display: flex; justify-content: space-between; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>Cadastrar Usuário (MVC)</h2>
+        <input type="text" id="name" placeholder="Nome do Usuário">
+        <input type="email" id="email" placeholder="E-mail">
+        <button onclick="cadastrarUsuario()">Cadastrar via POST</button>
+    </div>
+
+    <div class="card">
+        <h2>Usuários Cadastrados</h2>
+        <button style="background: #3b82f6;" onclick="listarUsuarios()">Atualizar Lista (GET)</button>
+        <ul id="lista-usuarios"></ul>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000/users';
+
+        async function cadastrarUsuario() {
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+
+            if (!name || !email) return alert('Preencha todos os campos!');
+
+            const response = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email })
+            });
+
+            if (response.ok) {
+                alert('Usuário cadastrado com sucesso!');
+                document.getElementById('name').value = '';
+                document.getElementById('email').value = '';
+                listarUsuarios();
+            }
+        }
+
+        async function listarUsuarios() {
+            const response = await fetch(API_URL);
+            const usuarios = await response.json();
+            const lista = document.getElementById('lista-usuarios');
+            lista.innerHTML = '';
+
+            usuarios.forEach(user => {
+                lista.innerHTML += `<li><strong>${user.name}</strong> (${user.email}) <span>ID: ${user.id}</span></li>`;
+            });
+        }
+
+        // Carrega a lista ao abrir a página
+        listarUsuarios();
+    </script>
+</body>
+</html>
